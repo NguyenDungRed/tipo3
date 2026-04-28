@@ -1,0 +1,32 @@
+{
+  "deploy_root": "tipo2_deploy_ready/",
+  "main_entry_file": "index.html",
+  "asset_base_path": "assets/tipo/",
+  "asset_references_found_in_html": 21,
+  "existing_asset_references": [
+    "assets/tipo/TIPO_bag_closed_png.png",
+    "assets/tipo/TIPO_bag_exploded_png.png",
+    "assets/tipo/TIPO_bag_half_open_png.png",
+    "assets/tipo/TIPO_bag_open_png.png",
+    "assets/tipo/TIPO_campaign_system_banner_16x9.png",
+    "assets/tipo/TIPO_hero_banner_21x9.png",
+    "assets/tipo/TIPO_homepage_thumb_16x9.png",
+    "assets/tipo/TIPO_ingredient_reveal_banner_16x9.png",
+    "assets/tipo/TIPO_product_proof_poster_4x5.png",
+    "assets/tipo/TIPO_vertical_poster_4x5.png",
+    "assets/tipo/asset_manifest.json",
+    "assets/tipo/campaign_timeline_svg.svg",
+    "assets/tipo/carrot_png.png",
+    "assets/tipo/content_pillar_cards.svg",
+    "assets/tipo/corn_png.png",
+    "assets/tipo/cracker_yellow_png.png",
+    "assets/tipo/crumbs_particles_png.png",
+    "assets/tipo/ingredient_burst_cluster.png",
+    "assets/tipo/pork_floss_png.png",
+    "assets/tipo/spinach_leaf_png.png",
+    "assets/tipo/tomato_png.png"
+  ],
+  "missing_asset_references": [],
+  "deployment_status": "READY",
+  "note": "Upload the CONTENTS of this folder to your GitHub Pages repository root."
+}

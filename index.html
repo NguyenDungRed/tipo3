@@ -1,0 +1,612 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>TIPO Rau Củ — Reframing the Everyday Snack</title>
+<meta name="description" content="Portfolio case microsite for TIPO Rau Củ — Fresh Crunch Burst animation concept."/>
+<link rel="preload" as="image" href="assets/tipo/TIPO_hero_banner_21x9.png"/>
+<style>
+/*
+INTERACTION MAP — TIPO CASE MICROSITE
+1. Hero reveal:
+   - hero banner fades/scales in
+   - ingredient chips drift as decorative motion layers
+2. Sticky scroll: The Bag Opens:
+   - section height = 260vh
+   - sticky viewport = 100vh
+   - JS maps scroll progress into 4 stages:
+     0–25% bag closed, 25–50% half-open, 50–75% open, 75–100% ingredient burst
+   - text panel changes by stage
+3. Ingredient Explorer:
+   - hover/focus/tap ingredient buttons
+   - scale/glow + side panel explaining strategic role
+4. Strategic Framing:
+   - cards reveal on scroll
+   - cards expand on click and show reasoning
+5. Campaign System:
+   - click phase buttons to update campaign module
+   - horizontal output carousel
+6. Asset Gallery:
+   - filters by Hero/Poster/PNG/UI/Motion
+   - click opens lightbox
+7. Case Closing:
+   - portfolio-style closing and CTAs
+*/
+:root{
+  --bg:#0b0e13;
+  --ink:#11210f;
+  --text:#fff8de;
+  --muted:rgba(255,248,222,.74);
+  --line:rgba(255,255,255,.18);
+  --glass:rgba(255,255,255,.11);
+  --yellow:#f8c932;
+  --yellow2:#ffe879;
+  --green:#63a935;
+  --green2:#a8df5b;
+  --orange:#ff9234;
+  --red:#e7432d;
+  --cream:#fff5c9;
+  --shadow:0 30px 90px rgba(72,47,0,.28);
+  --max:1220px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0;
+  font-family:Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  background:
+    radial-gradient(circle at 10% 8%, rgba(255,232,121,.25), transparent 32vw),
+    radial-gradient(circle at 88% 18%, rgba(99,169,53,.22), transparent 28vw),
+    linear-gradient(180deg, #20140b 0%, #0b0e13 58%, #11160e 100%);
+  color:var(--text);
+  overflow-x:hidden;
+}
+a{color:inherit;text-decoration:none}
+button{font:inherit}
+img{display:block;max-width:100%}
+.container{width:min(var(--max), calc(100% - 36px));margin:0 auto}
+.nav{
+  position:sticky;top:0;z-index:80;
+  background:rgba(29,20,10,.66);
+  backdrop-filter:blur(18px);
+  border-bottom:1px solid rgba(255,255,255,.12);
+}
+.nav-in{min-height:74px;display:flex;align-items:center;justify-content:space-between;gap:18px}
+.brand{display:flex;align-items:center;gap:12px;font-weight:900;letter-spacing:-.03em}
+.mark{width:38px;height:38px;border-radius:13px;background:conic-gradient(from 120deg,var(--green),var(--yellow),var(--orange),var(--green2));box-shadow:0 10px 36px rgba(248,201,50,.35)}
+.nav-links{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.nav-links a,.btn,.chip{
+  border:1px solid rgba(255,255,255,.16);
+  background:rgba(255,255,255,.08);
+  color:var(--text);
+  padding:10px 13px;border-radius:999px;
+  transition:.22s ease;
+}
+.nav-links a{font-size:14px;color:rgba(255,248,222,.78);background:transparent}
+.nav-links a:hover,.btn:hover{transform:translateY(-2px);background:rgba(255,255,255,.13)}
+.btn{display:inline-flex;align-items:center;gap:10px;cursor:pointer}
+.btn.primary{background:linear-gradient(135deg,var(--yellow),var(--orange));color:#2b1906;border:0;font-weight:900;box-shadow:0 14px 44px rgba(255,146,52,.24)}
+.hero{
+  position:relative;
+  min-height:calc(100svh - 74px);
+  display:grid;grid-template-columns:0.86fr 1.14fr;align-items:center;gap:36px;
+  padding:58px 0 68px;
+  isolation:isolate;
+}
+.hero::before{
+  content:"";position:absolute;inset:0;z-index:-2;
+  background:url("assets/tipo/TIPO_hero_banner_21x9.png") right center/cover no-repeat;
+  opacity:.68;filter:saturate(1.06);
+  mask-image:linear-gradient(90deg,transparent 0%, black 24%, black 100%);
+}
+.hero::after{
+  content:"";position:absolute;inset:0;z-index:-1;
+  background:linear-gradient(90deg,#251606 0%,rgba(37,22,6,.86) 30%,rgba(37,22,6,.28) 62%,rgba(37,22,6,.1) 100%);
+}
+.eyebrow{display:inline-flex;align-items:center;gap:10px;color:#402206;background:rgba(255,248,222,.86);padding:8px 12px;border-radius:999px;font-size:13px;font-weight:850;margin-bottom:18px}
+.pulse{width:8px;height:8px;border-radius:50%;background:var(--green);box-shadow:0 0 0 8px rgba(99,169,53,.18);animation:pulse 2s infinite}
+@keyframes pulse{50%{transform:scale(.7);opacity:.7}}
+h1,h2,h3,h4,p{margin:0}
+h1{font-size:clamp(50px,7vw,102px);line-height:.88;letter-spacing:-.08em;margin-bottom:22px}
+.grad{background:linear-gradient(100deg,#fff8da,var(--yellow) 35%,var(--orange) 70%,var(--green2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.lead{font-size:clamp(17px,2vw,22px);line-height:1.58;color:rgba(255,248,222,.82);max-width:700px}
+.actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:28px}
+.hero-card{
+  align-self:stretch;
+  min-height:520px;
+  border:1px solid rgba(255,255,255,.16);
+  background:rgba(255,255,255,.08);
+  border-radius:34px;
+  position:relative;
+  overflow:hidden;
+  box-shadow:var(--shadow);
+  backdrop-filter:blur(12px);
+  animation:heroPop 1.1s ease both;
+}
+@keyframes heroPop{from{opacity:0;transform:scale(.96) translateY(16px)}to{opacity:1;transform:none}}
+.hero-pack{
+  position:absolute;right:3%;bottom:-4%;width:min(680px,95%);filter:drop-shadow(0 30px 40px rgba(0,0,0,.28));
+  animation:bagFloat 7s ease-in-out infinite;
+}
+@keyframes bagFloat{50%{transform:translateY(-12px) rotate(-1deg)}}
+.float-asset{position:absolute;filter:drop-shadow(0 18px 20px rgba(0,0,0,.18));animation:drift 6s ease-in-out infinite}
+.float-asset.carrot{left:4%;top:12%;width:96px}
+.float-asset.corn{right:6%;top:8%;width:120px;animation-delay:.4s}
+.float-asset.crumb{left:12%;bottom:20%;width:100px;animation-delay:.8s}
+@keyframes drift{50%{transform:translateY(-14px) rotate(5deg)}}
+.section{padding:92px 0}
+.section-head{display:grid;grid-template-columns:.9fr 1.1fr;gap:28px;align-items:end;margin-bottom:30px}
+.label{font-size:12px;text-transform:uppercase;letter-spacing:.09em;color:var(--yellow2);font-weight:950;margin-bottom:10px}
+.section-head h2{font-size:clamp(34px,5vw,66px);line-height:.94;letter-spacing:-.065em}
+.section-head p{line-height:1.68;color:var(--muted);font-size:17px}
+.sticky-story{height:260vh;position:relative}
+.sticky-stage{
+  height:100vh;position:sticky;top:0;display:grid;grid-template-columns:.86fr 1.14fr;gap:28px;align-items:center;
+  overflow:hidden;
+}
+.story-copy{
+  border:1px solid var(--line);
+  background:rgba(255,255,255,.09);
+  backdrop-filter:blur(18px);
+  border-radius:28px;
+  padding:28px;
+  box-shadow:var(--shadow);
+}
+.story-copy .stage-count{color:var(--yellow2);font-weight:950;letter-spacing:.08em;margin-bottom:16px}
+.story-copy h2{font-size:clamp(34px,5vw,60px);line-height:.96;letter-spacing:-.06em;margin-bottom:14px}
+.story-copy p{color:var(--muted);line-height:1.65}
+.story-visual{position:relative;height:82vh;min-height:560px;border-radius:34px;overflow:hidden;border:1px solid rgba(255,255,255,.14);background:radial-gradient(circle at 50% 45%, rgba(255,232,121,.45), transparent 32%),linear-gradient(135deg,#ffe879,#ffb33d 56%,#75ba35);box-shadow:var(--shadow)}
+.bag-layer{position:absolute;left:50%;top:55%;width:min(620px,86%);transform:translate(-50%,-50%);filter:drop-shadow(0 32px 48px rgba(0,0,0,.28));transition:opacity .28s ease, transform .42s ease}
+.bag-layer.hidden{opacity:0}
+.bag-layer.active{opacity:1}
+.burst-layer{position:absolute;inset:0;background:url("assets/tipo/TIPO_bag_exploded_png.png") center/cover no-repeat;opacity:0;transform:scale(.98);transition:.55s ease}
+.burst-layer.active{opacity:1;transform:scale(1.04)}
+.flying{position:absolute;width:90px;filter:drop-shadow(0 14px 18px rgba(0,0,0,.22));opacity:.18;transition:transform .6s ease, opacity .5s ease}
+.flying.on{opacity:1}
+.f1{left:16%;top:18%}.f2{left:70%;top:14%}.f3{left:22%;bottom:18%}.f4{right:15%;bottom:22%}.f5{right:25%;top:48%}.f6{left:45%;top:12%}
+.explorer{
+  display:grid;grid-template-columns:.72fr 1.28fr;gap:18px;align-items:stretch;
+}
+.ingredient-board{
+  border:1px solid var(--line);border-radius:34px;min-height:600px;position:relative;overflow:hidden;
+  background:url("assets/tipo/TIPO_ingredient_reveal_banner_16x9.png") center/cover no-repeat;
+  box-shadow:var(--shadow);
+}
+.ingredient-board::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.08),rgba(0,0,0,.18));pointer-events:none}
+.ingredient{
+  position:absolute;z-index:2;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.14);backdrop-filter:blur(8px);
+  color:#1c2b0e;border-radius:999px;padding:10px 12px;cursor:pointer;font-weight:850;box-shadow:0 12px 26px rgba(0,0,0,.18);transition:.22s ease;
+}
+.ingredient:hover,.ingredient.active{transform:scale(1.08);background:rgba(255,248,222,.92);box-shadow:0 0 0 8px rgba(255,248,222,.12),0 14px 32px rgba(0,0,0,.22)}
+.ingredient-info{border:1px solid var(--line);background:rgba(255,255,255,.08);border-radius:34px;padding:28px;display:flex;flex-direction:column;justify-content:space-between;box-shadow:var(--shadow)}
+.ingredient-info h3{font-size:36px;letter-spacing:-.055em;margin-bottom:12px}
+.ingredient-info p{color:var(--muted);line-height:1.65}
+.card-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.strategy-card{
+  min-height:340px;border:1px solid var(--line);border-radius:28px;background:rgba(255,255,255,.08);padding:24px;position:relative;overflow:hidden;cursor:pointer;transition:.25s ease;
+}
+.strategy-card:hover,.strategy-card.open{transform:translateY(-6px);background:rgba(255,255,255,.12)}
+.strategy-card::after{content:"";position:absolute;width:160px;height:160px;right:-50px;bottom:-50px;border-radius:50%;background:radial-gradient(circle,rgba(255,232,121,.28),transparent 70%)}
+.strategy-card h3{font-size:28px;letter-spacing:-.05em;margin-bottom:12px;position:relative}
+.strategy-card p{color:var(--muted);line-height:1.6;position:relative}
+.strategy-card .more{display:none;margin-top:18px;color:#fff8de}
+.strategy-card.open .more{display:block}
+.campaign{
+  border:1px solid var(--line);border-radius:34px;background:rgba(255,255,255,.08);overflow:hidden;box-shadow:var(--shadow)
+}
+.campaign-visual{min-height:360px;background:url("assets/tipo/TIPO_campaign_system_banner_16x9.png") center/cover no-repeat}
+.campaign-body{padding:26px;display:grid;grid-template-columns:.8fr 1.2fr;gap:20px}
+.phase-list{display:grid;gap:10px}
+.phase-btn{border:1px solid var(--line);background:rgba(255,255,255,.06);color:var(--text);padding:16px;border-radius:18px;text-align:left;cursor:pointer;transition:.22s ease}
+.phase-btn.active,.phase-btn:hover{background:rgba(255,232,121,.18);border-color:rgba(255,232,121,.45)}
+.phase-panel h3{font-size:34px;letter-spacing:-.055em;margin-bottom:12px}
+.phase-panel p{color:var(--muted);line-height:1.65}
+.output-row{display:flex;gap:14px;overflow:auto;padding:18px 0 2px;scroll-snap-type:x mandatory}
+.output-card{min-width:260px;scroll-snap-align:start;border:1px solid var(--line);background:rgba(255,255,255,.07);border-radius:22px;padding:18px}
+.output-card h4{margin-bottom:8px}.output-card p{color:var(--muted);line-height:1.5}
+.gallery-controls{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
+.gallery-controls button{border:1px solid var(--line);background:rgba(255,255,255,.06);color:var(--muted);padding:10px 13px;border-radius:999px;cursor:pointer}
+.gallery-controls button.active,.gallery-controls button:hover{background:var(--cream);color:#2c1c07}
+.gallery-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.gallery-item{border:1px solid var(--line);background:rgba(255,255,255,.06);border-radius:24px;overflow:hidden;cursor:pointer;transition:.24s ease}
+.gallery-item:hover{transform:translateY(-5px)}
+.gallery-item img{width:100%;height:230px;object-fit:cover;transition:.35s ease}
+.gallery-item:hover img{transform:scale(1.05)}
+.gallery-item div{padding:14px 16px;color:var(--muted)}
+.lightbox{position:fixed;inset:0;background:rgba(0,0,0,.78);backdrop-filter:blur(10px);z-index:100;display:none;align-items:center;justify-content:center;padding:22px}
+.lightbox.open{display:flex}
+.lightbox img{max-height:86vh;max-width:92vw;border-radius:24px;box-shadow:0 30px 100px rgba(0,0,0,.45)}
+.close{position:absolute;top:18px;right:18px}
+.closing{border:1px solid var(--line);border-radius:34px;background:linear-gradient(135deg,rgba(255,232,121,.2),rgba(99,169,53,.13));padding:42px;box-shadow:var(--shadow)}
+.closing h2{font-size:clamp(34px,5vw,64px);line-height:.96;letter-spacing:-.06em;margin-bottom:16px}
+.closing p{color:var(--muted);line-height:1.7;font-size:18px;max-width:860px}
+.footer{border-top:1px solid var(--line);padding:28px 0 44px;color:var(--muted);display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.reveal{opacity:0;transform:translateY(28px);transition:.72s cubic-bezier(.22,.61,.36,1)}
+.reveal.visible{opacity:1;transform:none}
+@media(max-width:980px){
+  .hero,.sticky-stage,.explorer,.campaign-body,.section-head{grid-template-columns:1fr}
+  .hero-card{min-height:460px}
+  .sticky-story{height:auto}
+  .sticky-stage{position:relative;height:auto;padding:70px 0}
+  .story-visual{height:620px}
+  .card-grid,.gallery-grid{grid-template-columns:1fr}
+}
+@media(max-width:680px){
+  .container{width:calc(100% - 22px)}
+  .nav-links{display:none}
+  .hero{padding-top:36px}
+  .hero-card{min-height:360px}
+  .story-visual{height:520px;min-height:520px}
+  .ingredient-board{min-height:520px}
+}
+</style>
+</head>
+<body>
+<nav class="nav">
+  <div class="container nav-in">
+    <a class="brand" href="#"><span class="mark"></span><span>TIPO Case Microsite</span></a>
+    <div class="nav-links">
+      <a href="#story">Bag Opens</a>
+      <a href="#ingredients">Ingredients</a>
+      <a href="#strategy">Strategy</a>
+      <a href="#campaign">Campaign</a>
+      <a href="#gallery">Gallery</a>
+    </div>
+  </div>
+</nav>
+
+<header class="hero container" id="top">
+  <div>
+    <div class="eyebrow"><span class="pulse"></span> FMCG Snack Launch / Portfolio Case</div>
+    <h1>TIPO Rau Củ — <span class="grad">Reframing the Everyday Snack</span></h1>
+    <p class="lead">A launch strategy case turning vegetable ingredients and crunchy texture into a clearer reason-to-choose for a new snack product.</p>
+    <div class="actions">
+      <a class="btn primary" href="#story">Explore the strategy ↓</a>
+      <a class="btn" href="#gallery">View visual asset system</a>
+    </div>
+  </div>
+  <div class="hero-card" aria-label="TIPO hero composition">
+    <img class="hero-pack" src="assets/tipo/TIPO_bag_open_png.png" alt="TIPO Rau Củ hero packshot"/>
+    <img class="float-asset carrot" src="assets/tipo/carrot_png.png" alt="floating carrot"/>
+    <img class="float-asset corn" src="assets/tipo/corn_png.png" alt="floating corn"/>
+    <img class="float-asset crumb" src="assets/tipo/crumbs_particles_png.png" alt="floating crumbs"/>
+  </div>
+</header>
+
+<main>
+<section class="section container" style="padding-bottom:20px">
+  <div class="section-head reveal">
+    <div>
+      <div class="label">Creative concept</div>
+      <h2>Fresh Crunch Burst: turning product truth into a scrollable story.</h2>
+    </div>
+    <p>TIPO is not presented as a product ad. This case page uses a visual product reveal to explain strategic thinking: a crowded snack category, a need for a sharper purchase rationale, and the translation of vegetable cues into a more meaningful everyday snacking proposition.</p>
+  </div>
+</section>
+
+<section class="sticky-story" id="story">
+  <div class="sticky-stage container">
+    <div class="story-copy">
+      <div class="stage-count" id="stageCount">STAGE 01 / 04</div>
+      <h2 id="stageTitle">A snack market full of familiar cues</h2>
+      <p id="stageText">The category was crowded with familiar signals: crispy, tasty, convenient and fun. A new product needed a sharper reason to be chosen.</p>
+    </div>
+    <div class="story-visual">
+      <img id="bagClosed" class="bag-layer active" src="assets/tipo/TIPO_bag_closed_png.png" alt="TIPO bag closed"/>
+      <img id="bagHalf" class="bag-layer hidden" src="assets/tipo/TIPO_bag_half_open_png.png" alt="TIPO bag half open"/>
+      <img id="bagOpen" class="bag-layer hidden" src="assets/tipo/TIPO_bag_open_png.png" alt="TIPO bag open"/>
+      <div id="burst" class="burst-layer"></div>
+      <img class="flying f1" id="fly1" src="assets/tipo/carrot_png.png" alt="carrot"/>
+      <img class="flying f2" id="fly2" src="assets/tipo/corn_png.png" alt="corn"/>
+      <img class="flying f3" id="fly3" src="assets/tipo/tomato_png.png" alt="tomato"/>
+      <img class="flying f4" id="fly4" src="assets/tipo/spinach_leaf_png.png" alt="spinach"/>
+      <img class="flying f5" id="fly5" src="assets/tipo/cracker_yellow_png.png" alt="cracker"/>
+      <img class="flying f6" id="fly6" src="assets/tipo/pork_floss_png.png" alt="pork floss"/>
+    </div>
+  </div>
+</section>
+
+<section class="section container" id="ingredients">
+  <div class="section-head reveal">
+    <div>
+      <div class="label">Ingredient explorer</div>
+      <h2>Hover or click each cue to see how it supports the proposition.</h2>
+    </div>
+    <p>The visual layer is connected to strategy. Each ingredient is treated as a communication cue, not just decorative food styling.</p>
+  </div>
+  <div class="explorer">
+    <div class="ingredient-info reveal">
+      <div>
+        <div class="label">Selected cue</div>
+        <h3 id="ingredientTitle">Carrot — Natural cue</h3>
+        <p id="ingredientText">Carrot gives the product a natural, recognizable and family-friendly vegetable signal. It helps move the snack away from pure indulgence.</p>
+      </div>
+      <div class="actions">
+        <button class="btn primary" id="randomCue">Try another cue</button>
+      </div>
+    </div>
+    <div class="ingredient-board reveal">
+      <button class="ingredient active" style="left:16%;top:18%" data-key="carrot">🥕 Carrot</button>
+      <button class="ingredient" style="left:58%;top:13%" data-key="corn">🌽 Corn</button>
+      <button class="ingredient" style="left:18%;bottom:18%" data-key="tomato">🍅 Tomato</button>
+      <button class="ingredient" style="right:16%;top:34%" data-key="spinach">🌿 Spinach</button>
+      <button class="ingredient" style="right:18%;bottom:22%" data-key="broccoli">🥦 Broccoli</button>
+      <button class="ingredient" style="left:44%;bottom:12%" data-key="beetroot">● Beetroot</button>
+      <button class="ingredient" style="left:40%;top:42%" data-key="pumpkin">🎃 Pumpkin</button>
+      <button class="ingredient" style="right:38%;top:58%" data-key="floss">≋ Pork floss</button>
+      <button class="ingredient" style="right:40%;bottom:42%" data-key="cracker">▣ Cracker</button>
+    </div>
+  </div>
+</section>
+
+<section class="section container" id="strategy">
+  <div class="section-head reveal">
+    <div>
+      <div class="label">Strategic framing</div>
+      <h2>From visual energy to consultant-grade case logic.</h2>
+    </div>
+    <p>This section translates the animated story back into business logic, showing the project as a strategic planning case rather than a product showcase.</p>
+  </div>
+  <div class="card-grid">
+    <article class="strategy-card reveal" tabindex="0">
+      <h3>Business Challenge</h3>
+      <p>TIPO Rau Củ entered a snack category already crowded with familiar claims such as crispy, tasty, convenient and fun.</p>
+      <p class="more">If the product only communicated “vegetable ingredients,” it risked becoming another functional claim without a sharper reason to choose.</p>
+    </article>
+    <article class="strategy-card reveal" tabindex="0">
+      <h3>Strategic Task</h3>
+      <p>The strategic task was to turn ingredient truth into a stronger purchase rationale.</p>
+      <p class="more">The aim was to help consumers feel that they can still enjoy a fun snack while choosing something that feels more considered and easier to justify.</p>
+    </article>
+    <article class="strategy-card reveal" tabindex="0">
+      <h3>Strategic Direction</h3>
+      <p>Position TIPO Rau Củ as a new-generation everyday snack: crunchy, colorful and enjoyable.</p>
+      <p class="more">The fresher ingredient story gives the product a more meaningful role in daily snacking without making it feel too serious.</p>
+    </article>
+  </div>
+</section>
+
+<section class="section container" id="campaign">
+  <div class="section-head reveal">
+    <div>
+      <div class="label">Campaign system</div>
+      <h2>Beyond idea: a phased execution system.</h2>
+    </div>
+    <p>The case is structured as a launch system: curiosity, reason-to-choose, proof, and sustained everyday snacking cues.</p>
+  </div>
+  <div class="campaign reveal">
+    <div class="campaign-visual"></div>
+    <div class="campaign-body">
+      <div class="phase-list">
+        <button class="phase-btn active" data-phase="tease"><strong>01. Tease</strong><br/>Build curiosity</button>
+        <button class="phase-btn" data-phase="launch"><strong>02. Launch</strong><br/>Explain reason to choose</button>
+        <button class="phase-btn" data-phase="spread"><strong>03. Spread</strong><br/>Show taste + ingredient proof</button>
+        <button class="phase-btn" data-phase="sustain"><strong>04. Sustain</strong><br/>Build everyday cue</button>
+      </div>
+      <div>
+        <div class="phase-panel">
+          <h3 id="phaseTitle">Tease — build curiosity</h3>
+          <p id="phaseText">Use ingredient burst visuals, short snack cues and playful product reveal assets to create attention before deeper product explanation.</p>
+        </div>
+        <div class="output-row">
+          <div class="output-card"><h4>Content Pillar</h4><p>Fresh ingredient cues meet crunchy snacking.</p></div>
+          <div class="output-card"><h4>KOL/KOC Role</h4><p>Trial trigger and taste explanation.</p></div>
+          <div class="output-card"><h4>Social Mockup</h4><p>Short motion poster with crumbs and vegetables.</p></div>
+          <div class="output-card"><h4>Ecommerce Tile</h4><p>Reason-to-choose visual for PDP / shop tab.</p></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section container" id="gallery">
+  <div class="section-head reveal">
+    <div>
+      <div class="label">Asset gallery</div>
+      <h2>Visual assets integrated into the microsite.</h2>
+    </div>
+    <p>Filter and open images to inspect the visual system. Some object PNG and UI SVG files are structured placeholders so they can be replaced by production assets later without changing the code.</p>
+  </div>
+  <div class="gallery-controls reveal">
+    <button class="active" data-filter="all">All</button>
+    <button data-filter="hero">Hero</button>
+    <button data-filter="poster">Poster</button>
+    <button data-filter="png">PNG object</button>
+    <button data-filter="ui">UI / icon</button>
+    <button data-filter="motion">Motion layer</button>
+  </div>
+  <div class="gallery-grid" id="galleryGrid"></div>
+</section>
+
+<section class="section container">
+  <div class="closing reveal">
+    <div class="label">Why this case matters in my portfolio</div>
+    <h2>Turning a familiar FMCG product into a structured launch story.</h2>
+    <p>TIPO Rau Củ demonstrates my ability to connect category tension, consumer permission, ingredient truth and creative execution into a coherent system that can guide campaign development, content planning and visual storytelling.</p>
+    <div class="actions">
+      <a class="btn primary" href="#top">Back to top</a>
+      <a class="btn" href="assets/tipo/asset_manifest.json" target="_blank">View asset manifest</a>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer class="container footer">
+  <span>TIPO Rau Củ — Fresh Crunch Burst portfolio case microsite</span>
+  <span>Assets are called from /assets/tipo/</span>
+</footer>
+
+<div class="lightbox" id="lightbox" aria-hidden="true">
+  <button class="btn close" id="closeLightbox">Close</button>
+  <img id="lightboxImg" alt="asset preview"/>
+</div>
+
+<script>
+const stages = [
+  {
+    count:"STAGE 01 / 04",
+    title:"A snack market full of familiar cues",
+    text:"The category was crowded with familiar signals: crispy, tasty, convenient and fun. A new product needed a sharper reason to be chosen.",
+    active:"bagClosed"
+  },
+  {
+    count:"STAGE 02 / 04",
+    title:"TIPO needed more than “crispy and tasty”",
+    text:"If TIPO only communicated vegetable ingredients, the benefit could remain functional instead of turning into a stronger reason-to-buy.",
+    active:"bagHalf"
+  },
+  {
+    count:"STAGE 03 / 04",
+    title:"Vegetable ingredients became the bridge",
+    text:"The ingredient story bridges taste and permission: people can still enjoy a fun snack while feeling the choice is more considered.",
+    active:"bagOpen"
+  },
+  {
+    count:"STAGE 04 / 04",
+    title:"Fresh Crunch Burst",
+    text:"A launch story built from taste, texture and permission — turning product truth into a memorable visual and strategic system.",
+    active:"burst"
+  }
+];
+
+const story = document.querySelector(".sticky-story");
+const stageCount = document.getElementById("stageCount");
+const stageTitle = document.getElementById("stageTitle");
+const stageText = document.getElementById("stageText");
+const bagIds = ["bagClosed","bagHalf","bagOpen"];
+const burst = document.getElementById("burst");
+
+function updateStory(){
+  const rect = story.getBoundingClientRect();
+  const total = rect.height - window.innerHeight;
+  let p = Math.min(Math.max(-rect.top / total, 0), 1);
+  let idx = Math.min(3, Math.floor(p * 4));
+  const s = stages[idx];
+  stageCount.textContent = s.count;
+  stageTitle.textContent = s.title;
+  stageText.textContent = s.text;
+  bagIds.forEach(id=>{
+    const el = document.getElementById(id);
+    el.classList.toggle("active", s.active === id);
+    el.classList.toggle("hidden", s.active !== id);
+  });
+  burst.classList.toggle("active", s.active === "burst");
+  document.querySelectorAll(".flying").forEach((el,i)=>{
+    const on = p > .25 + i*.05;
+    el.classList.toggle("on", on);
+    const x = (p-.25) * (i%2===0 ? -80 : 90);
+    const y = (p-.25) * (-190 - i*18);
+    const r = (p*80) * (i%2===0 ? 1 : -1);
+    el.style.transform = `translate(${x}px, ${y}px) rotate(${r}deg) scale(${1 + p*.35})`;
+  });
+}
+window.addEventListener("scroll", updateStory, {passive:true});
+updateStory();
+
+const ingredientData = {
+  carrot:["Carrot — Natural cue","Carrot gives the product a natural, recognizable and family-friendly vegetable signal. It helps move the snack away from pure indulgence."],
+  corn:["Corn — Familiar taste","Corn adds familiarity and taste comfort. It makes the vegetable story feel approachable instead of overly functional."],
+  tomato:["Tomato — Color appetite","Tomato brings appetite appeal and strong color energy, useful for making product visuals feel fresh and lively."],
+  spinach:["Spinach — Green freshness","Spinach creates a green freshness cue, reinforcing a lighter and more vegetable-led product story."],
+  broccoli:["Broccoli — Nutrition signal","Broccoli is a strong visual shorthand for nutrition, helping the product gain a more considered snacking perception."],
+  beetroot:["Beetroot — Visual distinctiveness","Beetroot adds a premium color contrast and helps the ingredient system feel more ownable and memorable."],
+  pumpkin:["Pumpkin — Soft sweetness","Pumpkin softens the vegetable narrative with warmth and subtle sweetness, making the proposition more appetizing."],
+  floss:["Pork floss — Savory depth","Pork floss adds savory depth and a distinctly Vietnamese taste cue, balancing freshness with indulgence."],
+  cracker:["Cracker — Crunch delivery","The cracker is the delivery mechanism for the proposition: crunchy, easy to understand, and central to the eating experience."]
+};
+const ingredientTitle = document.getElementById("ingredientTitle");
+const ingredientText = document.getElementById("ingredientText");
+function setIngredient(key){
+  const [title, text] = ingredientData[key];
+  ingredientTitle.textContent = title;
+  ingredientText.textContent = text;
+  document.querySelectorAll(".ingredient").forEach(b=>b.classList.toggle("active", b.dataset.key === key));
+}
+document.querySelectorAll(".ingredient").forEach(btn=>{
+  btn.addEventListener("mouseenter", ()=>setIngredient(btn.dataset.key));
+  btn.addEventListener("click", ()=>setIngredient(btn.dataset.key));
+});
+document.getElementById("randomCue").addEventListener("click", ()=>{
+  const keys = Object.keys(ingredientData);
+  setIngredient(keys[Math.floor(Math.random()*keys.length)]);
+});
+
+document.querySelectorAll(".strategy-card").forEach(card=>{
+  card.addEventListener("click", ()=>card.classList.toggle("open"));
+  card.addEventListener("keypress", e=>{ if(e.key === "Enter") card.classList.toggle("open"); });
+});
+
+const phases = {
+  tease:["Tease — build curiosity","Use ingredient burst visuals, short snack cues and playful product reveal assets to create attention before deeper product explanation."],
+  launch:["Launch — explain reason to choose","Use the bag opening story and ingredient proof to shift the message from a simple product introduction to a clearer purchase rationale."],
+  spread:["Spread — show taste + ingredient proof","Use KOL/KOC trials, close-up crunch cues and ingredient-led short videos to make the promise more tangible."],
+  sustain:["Sustain — build everyday snacking cue","Repeat usage moments and snack occasions to reinforce TIPO Rau Củ as an everyday choice with a fresher reason to return."]
+};
+document.querySelectorAll(".phase-btn").forEach(btn=>{
+  btn.addEventListener("click", ()=>{
+    document.querySelectorAll(".phase-btn").forEach(b=>b.classList.remove("active"));
+    btn.classList.add("active");
+    const [title, text] = phases[btn.dataset.phase];
+    document.getElementById("phaseTitle").textContent = title;
+    document.getElementById("phaseText").textContent = text;
+  });
+});
+
+const assets = [
+  {type:"hero", title:"Homepage thumbnail 16:9", src:"assets/tipo/TIPO_homepage_thumb_16x9.png"},
+  {type:"hero", title:"Hero banner 21:9", src:"assets/tipo/TIPO_hero_banner_21x9.png"},
+  {type:"poster", title:"Vertical poster 4:5", src:"assets/tipo/TIPO_vertical_poster_4x5.png"},
+  {type:"poster", title:"Product proof poster 4:5", src:"assets/tipo/TIPO_product_proof_poster_4x5.png"},
+  {type:"motion", title:"Ingredient reveal banner", src:"assets/tipo/TIPO_ingredient_reveal_banner_16x9.png"},
+  {type:"motion", title:"Campaign system banner", src:"assets/tipo/TIPO_campaign_system_banner_16x9.png"},
+  {type:"png", title:"Bag closed state", src:"assets/tipo/TIPO_bag_closed_png.png"},
+  {type:"png", title:"Bag half-open state", src:"assets/tipo/TIPO_bag_half_open_png.png"},
+  {type:"png", title:"Bag open state", src:"assets/tipo/TIPO_bag_open_png.png"},
+  {type:"png", title:"Ingredient burst cluster", src:"assets/tipo/ingredient_burst_cluster.png"},
+  {type:"ui", title:"Campaign timeline SVG placeholder", src:"assets/tipo/campaign_timeline_svg.svg"},
+  {type:"ui", title:"Content pillar cards SVG placeholder", src:"assets/tipo/content_pillar_cards.svg"}
+];
+const grid = document.getElementById("galleryGrid");
+function renderGallery(filter="all"){
+  grid.innerHTML = assets.filter(a=>filter==="all" || a.type===filter).map(a=>`
+    <article class="gallery-item" data-src="${a.src}">
+      <img src="${a.src}" alt="${a.title}"/>
+      <div><strong>${a.title}</strong><br/><span>${a.type.toUpperCase()}</span></div>
+    </article>
+  `).join("");
+  document.querySelectorAll(".gallery-item").forEach(item=>{
+    item.addEventListener("click", ()=>{
+      document.getElementById("lightboxImg").src = item.dataset.src;
+      document.getElementById("lightbox").classList.add("open");
+      document.getElementById("lightbox").setAttribute("aria-hidden","false");
+    });
+  });
+}
+renderGallery();
+document.querySelectorAll(".gallery-controls button").forEach(btn=>{
+  btn.addEventListener("click", ()=>{
+    document.querySelectorAll(".gallery-controls button").forEach(b=>b.classList.remove("active"));
+    btn.classList.add("active");
+    renderGallery(btn.dataset.filter);
+  });
+});
+document.getElementById("closeLightbox").addEventListener("click", ()=>{
+  document.getElementById("lightbox").classList.remove("open");
+});
+document.getElementById("lightbox").addEventListener("click", e=>{
+  if(e.target.id === "lightbox") e.currentTarget.classList.remove("open");
+});
+
+const io = new IntersectionObserver(entries=>{
+  entries.forEach(entry=>{
+    if(entry.isIntersecting){
+      entry.target.classList.add("visible");
+      io.unobserve(entry.target);
+    }
+  });
+},{threshold:.13});
+document.querySelectorAll(".reveal").forEach(el=>io.observe(el));
+</script>
+</body>
+</html>
